@@ -1,6 +1,11 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import PhysicalData from "../models/physicalData.js";
+import RolUser from "../models/RolUser.js";
+import BodyReport from "../models/bodyReport.js";
+import Routine from "../models/routine.js";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 
 dotenv.config();
 
@@ -84,24 +89,58 @@ export const updateUser = async (req, res) => {
 };
 
 export const deleteUser = async (req, res) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
   try {
     const user = req.userData;
 
-    const deletedUser = await User.findByIdAndDelete(user.id);
+    //eliminar rutinas 
+    await Routine.deleteMany({ usuario: user.id }).session(session);
+
+    // Eliminar reportes corporales
+    await BodyReport.deleteMany({ usuario: user.id }).session(session);
+
+    // Eliminar datos físicos
+    await PhysicalData.findOneAndDelete({
+      usuario: user.id,
+    }).session(session);
+
+    // Eliminar roles de usuario
+    await RolUser.findOneAndDelete({
+      usuario: user.id,
+    }).session(session);
+
+    // Eliminar usuario
+    const deletedUser = await User.findByIdAndDelete(user.id, { session });
+
     if (!deletedUser) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
+      await session.abortTransaction();
+      return res.status(404).json({
+        success: false,
+        message: "Usuario no encontrado",
+      });
     }
+
+    // Si todo sale bien, confirmar la transacción
+    await session.commitTransaction();
 
     res.status(200).json({
       success: true,
-      message: "Usuario eliminado exitosamente",
+      message: "Usuario y datos asociados eliminados exitosamente",
     });
   } catch (error) {
+    // Si hay error, revertir la transacción
+    await session.abortTransaction();
+
     console.error("Error al eliminar usuario:", error);
     res.status(500).json({
       success: false,
-      message: "Error al eliminar el usuario",
+      message: "Error al eliminar el usuario y sus datos asociados",
       error: error.message,
     });
+  } finally {
+    // Terminar la sesión
+    session.endSession();
   }
 };

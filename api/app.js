@@ -5,6 +5,7 @@ import userRoutes from "./src/routes/user.routes.js";
 import routinesRoutes from "./src/routes/routine.routes.js";
 import PhysicalDataRoutes from "./src/routes/physicalData.routes.js";
 import BodyReportRoutes from "./src/routes/bodyReport.routes.js";
+import chatRoutes from "./src/routes/chat.routes.js";
 import cookieParser from "cookie-parser";
 
 
@@ -24,6 +25,7 @@ app.use("/user", userRoutes);
 app.use("/physicalData", PhysicalDataRoutes);
 app.use("/routines", routinesRoutes);
 app.use("/bodyReport", BodyReportRoutes);
+app.use("/chat", chatRoutes);
 
 
 export default app;

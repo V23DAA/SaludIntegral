@@ -9,23 +9,43 @@
       ✕
     </button>
 
-    <h2>Agregar datos fisicos</h2>
+    <h2>Agregar datos físicos</h2>
 
     <form [formGroup]="perfilForm" (ngSubmit)="onSubmit()" class="profile-form">
-      <div class="form-group"></div>
+      <!-- Campos existentes -->
+      <div class="form-group">
+        <label for="sexo">Sexo (Biológico)</label>
+        <select
+          name="sexo"
+          id="sexo"
+          formControlName="sexo"
+          class="form-control"
+          [class.is-invalid]="esInvalido('sexo')"
+        >
+          <option value="">Selecciona tu sexo</option>
+          <option value="Masculino">Masculino</option>
+          <option value="Femenino">Femenino</option>
+        </select>
+        @if (esInvalido('sexo')) {
+        <div class="error-message">El sexo es obligatorio</div>
+        }
+      </div>
 
       <div class="form-group">
-        <label for="nombre">Peso (kg)</label>
+        <label for="peso">Peso (kg)</label>
         <input
           type="number"
           id="peso"
           formControlName="peso"
           class="form-control"
           [class.is-invalid]="esInvalido('peso')"
+          step="0.1"
+          min="30"
+          max="300"
         />
         @if (esInvalido('peso')) {
         <div class="error-message">
-          El peso es obligatorio y minimo de 2 digitos
+          El peso es obligatorio (entre 30kg y 300kg)
         </div>
         }
       </div>
@@ -38,14 +58,19 @@
           formControlName="altura"
           class="form-control"
           [class.is-invalid]="esInvalido('altura')"
+          step="0.01"
+          min="0.6"
+          max="2.5"
         />
         @if (esInvalido('altura')) {
-        <div class="error-message">Altura es obligatorio</div>
+        <div class="error-message">
+          Altura es obligatoria (entre 0.6m y 2.5m)
+        </div>
         }
       </div>
 
       <div class="form-group">
-        <label for="correo">Fecha de nacimiento</label>
+        <label for="fechaNacimiento">Fecha de nacimiento</label>
         <input
           type="date"
           id="fechaNacimiento"
@@ -58,14 +83,200 @@
         }
       </div>
 
+      <!-- Nuevos campos -->
       <div class="form-group">
-        <label for="correo">Sexo (Biologico)</label>
-        <select name="sexo" id="sexo" formControlName="sexo" class="form-control" [class.is-invalid]="esInvalido('sexo')">
-          <option value="Masculino">Masculino</option>
-          <option value="Femenino">Femenino</option>
+        <label for="nivelActividad">Nivel de Actividad</label>
+        <select
+          name="nivelActividad"
+          id="nivelActividad"
+          formControlName="nivelActividad"
+          class="form-control"
+          [class.is-invalid]="esInvalido('nivelActividad')"
+        >
+          <option value="">Selecciona tu nivel de actividad</option>
+          <option value="sedentario">
+            Sedentario (poco o ningún ejercicio)
+          </option>
+          <option value="ligero">Ligero (ejercicio 1-3 días/semana)</option>
+          <option value="moderado">Moderado (ejercicio 3-5 días/semana)</option>
+          <option value="activo">Activo (ejercicio 6-7 días/semana)</option>
+          <option value="muy activo">
+            Muy Activo (ejercicio intenso diario)
+          </option>
         </select>
-        @if (esInvalido('sexo')) {
-        <div class="error-message">Edad es obligatoria</div>
+        @if (esInvalido('nivelActividad')) {
+        <div class="error-message">El nivel de actividad es obligatorio</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="experiencia">Experiencia en Ejercicio</label>
+        <select
+          name="experiencia"
+          id="experiencia"
+          formControlName="experiencia"
+          class="form-control"
+          [class.is-invalid]="esInvalido('experiencia')"
+        >
+          <option value="">Selecciona tu experiencia</option>
+          <option value="principiante">Principiante</option>
+          <option value="intermedio">Intermedio</option>
+          <option value="avanzado">Avanzado</option>
+        </select>
+        @if (esInvalido('experiencia')) {
+        <div class="error-message">La experiencia es obligatoria</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="objetivos">Objetivos (puedes seleccionar varios)</label>
+        <div
+          class="checkbox-group"
+          [class.is-invalid]="
+            objetivosSeleccionados.length === 0 &&
+            perfilForm.get('objetivos')?.touched
+          "
+        >
+          <div class="checkbox-item">
+            <input
+              type="checkbox"
+              id="perder-peso"
+              value="perder peso"
+              (change)="onObjetivoChange($event)"
+              [checked]="objetivosSeleccionados.includes('perder peso')"
+            />
+            <label for="perder-peso">Perder peso</label>
+          </div>
+
+          <div class="checkbox-item">
+            <input
+              type="checkbox"
+              id="ganar-masa"
+              value="ganar masa muscular"
+              (change)="onObjetivoChange($event)"
+              [checked]="objetivosSeleccionados.includes('ganar masa muscular')"
+            />
+            <label for="ganar-masa">Ganar masa muscular</label>
+          </div>
+
+          <div class="checkbox-item">
+            <input
+              type="checkbox"
+              id="mejorar-resistencia"
+              value="mejorar resistencia"
+              (change)="onObjetivoChange($event)"
+              [checked]="objetivosSeleccionados.includes('mejorar resistencia')"
+            />
+            <label for="mejorar-resistencia">Mejorar resistencia</label>
+          </div>
+
+          <div class="checkbox-item">
+            <input
+              type="checkbox"
+              id="mantener-salud"
+              value="mantener salud general"
+              (change)="onObjetivoChange($event)"
+              [checked]="
+                objetivosSeleccionados.includes('mantener salud general')
+              "
+            />
+            <label for="mantener-salud">Mantener salud general</label>
+          </div>
+        </div>
+
+        @if (objetivosSeleccionados.length === 0 &&
+        perfilForm.get('objetivos')?.touched) {
+        <div class="error-message">Debes seleccionar al menos un objetivo</div>
+        }
+      </div>
+
+      <!-- Condiciones Médicas -->
+      <div class="form-group">
+        <label for="condicionesMedicas">Condiciones Médicas</label>
+        <div class="input-with-button">
+          <input
+            id="condicionesMedicas"
+            formControlName="condicionesMedicas"
+            class="form-control"
+            type="text"
+            placeholder="Ej: Diabetes, hipertensión, etc."
+          />
+          <button type="button" class="btn-add" (click)="agregarCondicionMedica()">
+            Agregar
+          </button>
+        </div>
+        
+        @if (mensajeCondicion) {
+        <div class="confirmation-message">
+          ✓ {{ mensajeCondicion }}
+        </div>
+        }
+
+        @if (condicionesMedicasArray.length > 0) {
+        <div class="items-list">
+          @for (condicion of condicionesMedicasArray; track $index) {
+          <div class="item-tag">
+            <span>{{ condicion }}</span>
+            <button 
+              type="button" 
+              class="btn-remove"
+              (click)="eliminarCondicion($index)"
+              aria-label="Eliminar condición"
+            >
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        }
+        
+        @if (condicionesMedicasArray.length === 0) {
+        <small class="helper-text">Escribe "Ninguna" si no tienes condiciones médicas</small>
+        }
+      </div>
+
+      <!-- Alergias -->
+      <div class="form-group">
+        <label for="alergias">Alergias</label>
+        <div class="input-with-button">
+          <input
+            id="alergias"
+            formControlName="alergias"
+            class="form-control"
+            type="text"
+            placeholder="Ej: Polen, mariscos, penicilina, etc."
+          />
+          <button type="button" class="btn-add" (click)="agregarAlergia()">
+            Agregar
+          </button>
+        </div>
+        
+        @if (mensajeAlergia) {
+        <div class="confirmation-message">
+          ✓ {{ mensajeAlergia }}
+        </div>
+        }
+
+        @if (alergiasArray.length > 0) {
+        <div class="items-list">
+          @for (alergia of alergiasArray; track $index) {
+          <div class="item-tag">
+            <span>{{ alergia }}</span>
+            <button 
+              type="button" 
+              class="btn-remove"
+              (click)="eliminarAlergia($index)"
+              aria-label="Eliminar alergia"
+            >
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        }
+        
+        @if (alergiasArray.length === 0) {
+        <small class="helper-text">Escribe "Ninguna" si no tienes alergias</small>
         }
       </div>
 
@@ -73,7 +284,9 @@
       <div class="error-alert">
         {{ errorMessage }}
       </div>
-      } @if (successMessage) {
+      } 
+      
+      @if (successMessage) {
       <div class="success-alert">
         {{ successMessage }}
       </div>

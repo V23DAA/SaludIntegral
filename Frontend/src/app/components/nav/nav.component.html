@@ -17,18 +17,10 @@
     </svg>
     <span>Salud General</span>
   </div>
-  <div class="nav-links" *ngIf="isLogin">
+  <div class="nav-links" *ngIf="isLogin" >
     <a [routerLink]="'homeAuth'">Inicio</a>
-    <div class="nav-item dropdown">
-      <a href="#" class="dropdown-toggle">Servicios</a>
-      <div class="dropdown-menu">
-        <a [routerLink]="'rutinas'">Rutinas</a>
-        <a [routerLink]="'reportes'">Calculadoras IMC y PGC</a>
-        <a [routerLink]="'nutricion'">Nutrición</a>
-      </div>
-    </div>
-    <a href="#">Contacto</a>
-    <a href="#">Acerca de</a>
+    <a [routerLink]="'SaludMental'">Salud Mental</a>
+    <a [routerLink]="'SaludFisica'">Salud Física</a>
   </div>
 
   <div class="user-menu" *ngIf="!isLogin">

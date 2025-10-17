@@ -4,7 +4,6 @@ import { AlertService } from '../../Alert/alert.service';
 import { AuthService } from '../../services/auth.service';
 import Swal from 'sweetalert2';
 import * as Crypto from 'crypto-js';
-import { FormGroup } from '@angular/forms';
 
 import {
   AbstractControl,

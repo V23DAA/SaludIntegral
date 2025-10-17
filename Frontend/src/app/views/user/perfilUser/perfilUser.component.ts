@@ -6,29 +6,28 @@ import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { PhysicalDataService } from '../../../services/physicalData.service';
 import Swal from 'sweetalert2';
+import EditPhysicalDataUserComponent from "./editPhysicalDataUser/editPhysicalDataUser.component";
+import EditarPerfilComponent from "./editUser/editUser.component";
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, EditPhysicalDataUserComponent, EditarPerfilComponent],
   templateUrl: './perfilUser.component.html',
-  template: `
-    @if (mostrarModalEdicion) {
-    <app-editar-perfil
-      [usuarioId]="usuarioId"
-      (perfilActualizado)="onPerfilActualizado($event)"
-      (cerrar)="cerrarModalEdicion()"
-    ></app-editar-perfil>
-    }
-  `,
   styleUrl: './perfilUser.component.css',
 })
 export default class ProfileComponent implements OnInit {
+
+
   currentUser: User | null = null;
   physicalDataUser: physicalData | null = null;
   loading = true;
   error = false;
   errorMessage = '';
+  usuarioId: string | null = null;
+
+  mostrarModalPerfil = false;
+  mostrarModalDatosFisicos = false;
 
   constructor(
     private userService: UserService,
@@ -41,29 +40,43 @@ export default class ProfileComponent implements OnInit {
     this.loadUserInfo();
   }
 
-  mostrarModalEdicion = false;
-  usuarioId: string | null = null;
-
-  abrirModalEdicion() {
-    this.mostrarModalEdicion = true;
+  abrirModalPerfil() {
+    this.mostrarModalPerfil = true;
   }
 
-  cerrarModalEdicion() {
-    this.mostrarModalEdicion = false;
+  cerrarModalPerfil() {
+    this.mostrarModalPerfil = false;
+  }
+
+  abrirModalDatosFisicos() {
+    this.mostrarModalDatosFisicos = true;
+  }
+
+  cerrarModalDatosFisicos() {
+    this.mostrarModalDatosFisicos = false;
   }
 
   onPerfilActualizado(datosActualizados: any) {
     console.log('Perfil actualizado:', datosActualizados);
+    this.loadUserInfo();
+    this.cerrarModalPerfil(); 
+  }
+
+  onDatosFisicosActualizados(datosActualizados: any) {
+    console.log('Datos físicos actualizados:', datosActualizados);
+    this.loadUserInfo();
+    this.cerrarModalDatosFisicos(); 
   }
 
   loadUserInfo(): void {
     this.loading = true;
     this.error = false;
 
+    // Cargar información del usuario
     this.userService.getUserInfo().subscribe({
       next: (user) => {
         this.currentUser = user;
-        this.loading = false;
+        this.usuarioId = user._id || null;
       },
       error: (err) => {
         this.error = true;
@@ -74,19 +87,17 @@ export default class ProfileComponent implements OnInit {
         console.error('Error al cargar información del usuario:', err);
       },
     });
-    // Ya se arreglo
+
+    // Cargar datos físicos del usuario
     this.physicalData.getPhysicalData().subscribe({
       next: (physicalDataUser) => {
         this.physicalDataUser = physicalDataUser;
         this.loading = false;
       },
       error: (err) => {
-        this.error = true;
-        this.errorMessage =
-          err.response?.data?.message ||
-          'Error al cargar los datos del usuario';
+        // Si no hay datos físicos, no mostramos error completo
+        console.warn('No se encontraron datos físicos:', err);
         this.loading = false;
-        console.error('Error al cargar información del usuario:', err);
       },
     });
   }
@@ -94,35 +105,73 @@ export default class ProfileComponent implements OnInit {
   async handleDeleteUser() {
     try {
       const result = await Swal.fire({
-        title: 'Estas seguro?',
-        text: 'No podras revertir esto!',
+        title: '¿Estás seguro?',
+        html: '<p style="color: #666;">Esta acción es permanente y no se puede deshacer.</p><p style="color: #666;">Se eliminarán todos tus datos.</p>',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Si, eliminar cuenta!',
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Sí, eliminar cuenta',
+        cancelButtonText: 'Cancelar',
+        background: '#fff',
+        backdrop: `
+          rgba(0,0,0,0.4)
+        `,
+        customClass: {
+          popup: 'swal-custom',
+          confirmButton: 'swal-btn-confirm',
+          cancelButton: 'swal-btn-cancel',
+        },
       });
 
       if (result.isConfirmed) {
+        // Mostrar loading mientras se elimina
+        Swal.fire({
+          title: 'Eliminando cuenta...',
+          html: 'Por favor espera un momento',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+
         const deleteResult = await this.userService.deleteUser();
-        alert(deleteResult.message);
+
+        await Swal.fire({
+          title: '¡Eliminado!',
+          text: 'Tu cuenta ha sido eliminada exitosamente.',
+          icon: 'success',
+          confirmButtonColor: '#00857c',
+          timer: 2000,
+          timerProgressBar: true,
+          customClass: {
+            popup: 'swal-custom',
+          },
+        });
+
+        // Cerrar sesión y redirigir
         await this.authService.logoutUser();
         await this.router.navigateByUrl('/');
         window.location.reload();
-
-        await Swal.fire({
-          title: 'Eliminado!',
-          text: 'Su cuenta fue eliminada.',
-          icon: 'success',
-        });
       }
     } catch (error: unknown) {
-      // Manejo seguro del error
+      let errorMsg = 'Ocurrió un error desconocido';
+
       if (error instanceof Error) {
-        alert(error.message);
-      } else {
-        alert('Ocurrió un error desconocido');
+        errorMsg = error.message;
+      } else if (typeof error === 'object' && error !== null) {
+        errorMsg = (error as any).message || errorMsg;
       }
+
+      await Swal.fire({
+        title: 'Error',
+        text: errorMsg,
+        icon: 'error',
+        confirmButtonColor: '#dc3545',
+        customClass: {
+          popup: 'swal-custom',
+        },
+      });
     }
   }
 }

@@ -1,12 +1,16 @@
 <div class="dashboard-container">
-  <h1>Panel Salud Fisica</h1>
-  <br />
+  <!-- Header de Bienvenida -->
+  <div class="welcome-section">
+    <h1 class="welcome-title">Bienvenido a tu panel de Salud Física, {{username}}</h1>
+    <p class="welcome-subtitle">Tu salud física es fundamental para tu bienestar</p>
+  </div>
+
   <section class="stats-overview" *ngIf="!hasPhysicalData() && !loading">
     <div class="stat-card">
       <div class="stat-icon">🤔</div>
       <div class="stat-info-QA">
         <h3>Ayudanos a ayudarte</h3>
-        <p>Responde la siguiente encuesta</p>
+        <p>Responde la siguiente encuesta para ayudarnos a saber más sobre ti.</p>
         <br />
         <button class="action-btn" (click)="abrirModalEdicion()">
           Responder.
@@ -19,6 +23,218 @@
   <app-modal (cerrar)="cerrarModalEdicion()"></app-modal>
   }
 
+
   
+  <!-- Tarjetas principales -->
+  <div class="main-cards">
+    <div class="card activity-card">
+      <div class="card-header">
+        <h2>Actividad del Día</h2>
+      </div>
+      <div class="activity-display">
+        <div class="activity-icon">🏃‍♂️</div>
+        <div class="activity-stats">
+          <div class="stat-row">
+            <span class="stat-label">Pasos de hoy:</span>
+            <span class="stat-value">{{ todaySteps }} / {{ dailyGoal }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getStepsProgress()"></div>
+          </div>
+        </div>
+
+        <!-- Calendar Strip -->
+        <div class="calendar-strip">
+          <div class="day-item"
+               *ngFor="let day of recentDays"
+               [class.current-day]="day.isToday"
+               [class.future-day]="!day.isToday && day.date > currentDate"
+               [class.past-day]="!day.isToday && day.date < currentDate">
+            <span class="today-badge" *ngIf="day.isToday">Hoy</span>
+            <span class="day-name">{{ day.dayName }}</span>
+            <span class="day-number">{{ day.date.getDate() }}</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" (click)="openActivityLogger()">
+          Registrar Actividad
+        </button>
+      </div>
+    </div>
+
+    <div class="card exercises-card">
+      <div class="card-header">
+        <h2>Ejercicios Recomendados</h2>
+      </div>
+      <div class="exercises-list">
+        <div class="exercise-item"
+             *ngFor="let exercise of dailyExercises"
+             [class.completed]="exercise.completed">
+          <div class="exercise-content">
+            <h3>{{ exercise.title }}</h3>
+            <p>{{ exercise.description }}</p>
+            <span class="duration">{{ exercise.duration }}</span>
+          </div>
+          <button class="exercise-btn"
+                  [class.completed]="exercise.completed"
+                  (click)="toggleExercise(exercise)"
+                  [attr.aria-label]="exercise.completed ? 'Marcar como pendiente' : 'Marcar como completado'">
+            {{ exercise.completed ? '✓' : '+' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección de progreso semanal -->
+  <!-- <div class="progress-section">
+    <div class="card">
+      <div class="card-header">
+        <h2>Progreso de la Semana</h2>
+      </div>
+      <div class="progress-content">
+        <div class="progress-stats">
+          <div class="stat-item">
+            <div class="stat-number">{{ weeklyStats.totalWorkouts }}</div>
+            <div class="stat-label">Entrenamientos</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">{{ weeklyStats.totalMinutes }}</div>
+            <div class="stat-label">Minutos Activos</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">{{ weeklyStats.caloriesBurned }}</div>
+            <div class="stat-label">Calorías Quemadas</div>
+          </div>
+        </div>
+        <div class="activity-chart">
+          <h3 class="chart-title">Actividad Semanal</h3>
+          <div class="chart-days">
+            <div class="day-bar"
+                 *ngFor="let day of activityHistory"
+                 [style.height.%]="day.minutes / 2"
+                 [attr.title]="'Actividad: ' + day.minutes + ' min'">
+              <span class="day-label">{{ day.date }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Recursos y herramientas -->
+  <div class="resources-section">
+    <div class="card resources-card">
+      <div class="card-header">
+        <h2>Herramientas</h2>
+      </div>
+      <div class="resources-grid">
+        <div class="resource-item"
+             *ngFor="let resource of trainingResources"
+             (click)="accessResource(resource)"
+             [attr.tabindex]="0"
+             (keydown.enter)="accessResource(resource)"
+             (keydown.space)="accessResource(resource)">
+          <div class="resource-icon">{{ resource.icon }}</div>
+          <h3>{{ resource.title }}</h3>
+          <p>{{ resource.description }}</p>
+          <button class="btn-secondary"
+                  (click)="accessResource(resource); $event.stopPropagation()">
+            Acceder
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card health-card">
+      <div class="card-header">
+        <h2>Salud y Bienestar</h2>
+      </div>
+      <div class="health-content">
+        <p>Mantén tu cuerpo en movimiento y saludable</p>
+        <div class="health-metrics">
+          <div class="metric-item">
+            <strong>Hidratación:</strong>
+            <div class="water-tracker">
+              <span *ngFor="let glass of waterGlasses" 
+                    class="water-glass"
+                    [class.filled]="glass.filled">💧</span>
+            </div>
+          </div>
+          <div class="metric-item">
+            <strong>Horas de Sueño:</strong>
+            <span class="sleep-hours">{{ sleepHours }} horas</span>
+          </div>
+          <div class="metric-item">
+            <strong>IMC:</strong>
+            <span class="bmi-value">{{ bmiValue }}</span>
+          </div>
+        </div>
+        <button class="btn-primary" (click)="updateHealthMetrics()">
+          Actualizar Métricas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje motivacional -->
+  <div class="motivation-section">
+    <div class="card motivation-card">
+      <div class="motivation-content">
+        <div class="motivation-icon">💪</div>
+        <h3>¡Sigue Adelante!</h3>
+        <p>Cada movimiento cuenta. Tu cuerpo es capaz de cosas increíbles.
+           Mantén la constancia y verás resultados.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para registrar actividad -->
+  <div class="modal-backdrop" *ngIf="showActivityModal">
+    <div class="modal-activity">
+      <h2>¿Cómo te sientes hoy físicamente?</h2>
+      <div class="activity-options">
+        <label>
+          <input type="radio" name="activity" [value]="1" [(ngModel)]="newActivityLevel">
+          <div class="activity-container">
+            <span class="activity-emoji">😴</span>
+            <span class="activity-label">Muy Cansado</span>
+          </div>
+        </label>
+        <label>
+          <input type="radio" name="activity" [value]="2" [(ngModel)]="newActivityLevel">
+          <div class="activity-container">
+            <span class="activity-emoji">😪</span>
+            <span class="activity-label">Cansado</span>
+          </div>
+        </label>
+        <label>
+          <input type="radio" name="activity" [value]="3" [(ngModel)]="newActivityLevel">
+          <div class="activity-container">
+            <span class="activity-emoji">😐</span>
+            <span class="activity-label">Normal</span>
+          </div>
+        </label>
+        <label>
+          <input type="radio" name="activity" [value]="4" [(ngModel)]="newActivityLevel">
+          <div class="activity-container">
+            <span class="activity-emoji">😊</span>
+            <span class="activity-label">Activo</span>
+          </div>
+        </label>
+        <label>
+          <input type="radio" name="activity" [value]="5" [(ngModel)]="newActivityLevel">
+          <div class="activity-container">
+            <span class="activity-emoji">🤩</span>
+            <span class="activity-label">Muy Activo</span>
+          </div>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" (click)="saveActivity()">Registrar</button>
+        <button class="btn-primary cancel" (click)="closeActivityModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
 </div>

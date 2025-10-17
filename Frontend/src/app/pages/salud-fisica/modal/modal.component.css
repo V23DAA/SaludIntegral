@@ -9,78 +9,144 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 /* Contenido de la modal (cuadro blanco) */
 .modal-content {
   background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  width: 80%; /* Ancho de la modal */
-  max-width: 600px; /* Ancho máximo para pantallas grandes */
-  position: relative; /* Para posicionar el botón de cerrar */
+  padding: 30px 25px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* Scrollbar personalizado para el modal */
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 /* Botón de cerrar */
 .btn-close {
   position: absolute;
-  top: 10px;
-  right: 15px;
+  top: 15px;
+  right: 20px;
   background: none;
   border: none;
   font-size: 1.5em;
   cursor: pointer;
   color: #777;
   transition: color 0.3s ease;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  z-index: 10;
 }
 
 .btn-close:hover {
   color: #333;
+  background-color: #f5f5f5;
 }
 
 /* Título de la modal */
 .modal-content h2 {
   color: #00857c;
   margin-top: 0;
-  margin-bottom: 15px;
+  margin-bottom: 25px;
   text-align: center;
+  font-size: 1.5em;
+  font-weight: 600;
+  padding-right: 30px;
 }
 
 /* Formulario dentro de la modal */
 .profile-form {
   display: flex;
   flex-direction: column;
+  gap: 18px;
 }
 
 .form-group {
-  margin-bottom: 15px;
+  margin-bottom: 0;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 5px;
-  color: #555;
-  font-weight: bold;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 600;
+  font-size: 0.95em;
 }
 
 .form-control {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
   font-size: 1em;
-  box-sizing: border-box; /* Evita que el padding aumente el ancho */
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  background-color: #fff;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #00857c;
+  box-shadow: 0 0 0 2px rgba(0, 133, 124, 0.1);
 }
 
 .form-control.is-invalid {
-  border-color: #dc3545; /* Rojo para indicar error */
+  border-color: #dc3545;
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.1);
 }
 
+/* Estilos específicos para selects */
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 16px;
+  padding-right: 45px;
+}
+
+/* Mensajes de error */
 .error-message {
   color: #dc3545;
+  font-size: 0.85em;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.error-message::before {
+  content: "⚠";
   font-size: 0.9em;
-  margin-top: 5px;
 }
 
 /* Contenedores de mensajes de error y éxito */
@@ -88,40 +154,47 @@
   background-color: #f8d7da;
   color: #721c24;
   border: 1px solid #f5c6cb;
-  padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 15px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 0;
+  font-size: 0.9em;
 }
 
 .success-alert {
   background-color: #d4edda;
   color: #155724;
   border: 1px solid #c3e6cb;
-  padding: 10px;
-  border-radius: 4px;
-  margin-bottom: 15px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 0;
+  font-size: 0.9em;
 }
 
 /* Contenedor de los botones de acción */
 .modal-actions {
   display: flex;
-  justify-content: flex-end; /* Alinea los botones a la derecha */
-  gap: 10px; /* Espacio entre los botones */
-  margin-top: 20px;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
 }
 
 .btn {
-  padding: 10px 15px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 1em;
-  transition: opacity 0.3s ease;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  min-width: 100px;
 }
 
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none !important;
 }
 
 .btn-primary {
@@ -129,14 +202,23 @@
   color: white;
 }
 
-.btn-primary:hover {
-  background-color: #006eb3;
+.btn-primary:hover:not(:disabled) {
+  background-color: #006b63;
+  transform: translateY(-1px);
 }
 
-/* Puedes añadir más estilos según necesites, como animaciones para la aparición de la modal */
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Animaciones para la aparición de la modal */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .modal {
@@ -144,8 +226,14 @@
 }
 
 @keyframes slideIn {
-  from { transform: translateY(-50px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(-30px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 .modal-content {
@@ -154,15 +242,10 @@
 
 /* Ajuste para input tipo date */
 input[type="date"].form-control {
-  appearance: none; /* Quita estilos nativos del navegador */
+  appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1em;
-  width: 100%;
-  box-sizing: border-box;
+  position: relative;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -173,4 +256,301 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 input[type="date"]::-webkit-calendar-picker-indicator:hover {
   filter: invert(20%) sepia(80%) saturate(500%) hue-rotate(170deg);
+}
+
+/* Estilos para inputs numéricos */
+input[type="number"].form-control {
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Estilos para el grupo de checkboxes */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: #f9f9f9;
+}
+
+.checkbox-group.is-invalid {
+  border-color: #dc3545;
+  background-color: #fdf2f2;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #00857c;
+  cursor: pointer;
+}
+
+.checkbox-item label {
+  margin-bottom: 0;
+  cursor: pointer;
+  font-weight: normal;
+  color: #333;
+}
+
+/* Estilos para input con botón */
+.input-with-button {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.input-with-button .form-control {
+  flex: 1;
+}
+
+.btn-add {
+  padding: 12px 20px;
+  background-color: #03a79c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-add:hover {
+  background-color: #028a81;
+  transform: translateY(-1px);
+}
+
+.btn-add:active {
+  transform: translateY(0);
+}
+
+/* Mensaje de confirmación visual */
+.confirmation-message {
+  color: #00857c;
+  font-size: 0.85em;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background-color: #e6f7f6;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Lista de items agregados */
+.items-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.item-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #00857c;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 0.9em;
+  animation: fadeInScale 0.3s ease-out;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.item-tag span {
+  line-height: 1;
+}
+
+.btn-remove {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.3em;
+  cursor: pointer;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  line-height: 1;
+}
+
+.btn-remove:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-remove:active {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Texto de ayuda */
+.helper-text {
+  display: block;
+  color: #666;
+  font-size: 0.85em;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 25px 20px;
+    max-height: 95vh;
+  }
+
+  .modal-content h2 {
+    font-size: 1.3em;
+    margin-bottom: 20px;
+  }
+
+  .profile-form {
+    gap: 15px;
+  }
+
+  .form-control {
+    padding: 10px 12px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    min-width: 90px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
+
+  .checkbox-group {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .checkbox-item {
+    gap: 8px;
+  }
+
+  .checkbox-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+
+  .input-with-button {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-add {
+    width: 100%;
+  }
+
+  .items-list {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .item-tag {
+    font-size: 0.85em;
+    padding: 5px 8px;
+  }
+}
+
+/* Para pantallas muy pequeñas */
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 20px 15px;
+    border-radius: 8px;
+  }
+
+  .modal-content h2 {
+    font-size: 1.2em;
+  }
+
+  .btn-close {
+    top: 10px;
+    right: 15px;
+    width: 25px;
+    height: 25px;
+    font-size: 1.3em;
+  }
+}
+
+/* Mejora de accesibilidad - enfoque visible */
+.btn-close:focus {
+  outline: 2px solid #00857c;
+  outline-offset: 2px;
+}
+
+.btn:focus {
+  outline: 2px solid #00857c;
+  outline-offset: 2px;
+}
+
+.form-control:focus {
+  outline: 2px solid #00857c;
+  outline-offset: -2px;
+}
+
+.btn-add:focus {
+  outline: 2px solid #00857c;
+  outline-offset: 2px;
+}
+
+.btn-remove:focus {
+  outline: 2px solid white;
+  outline-offset: 2px;
 }

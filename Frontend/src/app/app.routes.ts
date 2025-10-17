@@ -19,6 +19,7 @@ export const routes: Routes = [
     ],
   },
   {
+    // canActivate: [authGuard],
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard.component'),
     children: [
@@ -30,34 +31,29 @@ export const routes: Routes = [
       {
         path: 'homeAuth',
         title: 'HomeAuth',
-        // canActivate: [authGuard],
         loadComponent: () => import('./pages/homeAuth/homeAuth.component'),
       },
       {
         path: 'SaludFisica',
         title: 'SaludFisica',
-        // canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/salud-fisica/salud-fisica.component'),
       },
       {
         path: 'SaludMental',
         title: 'SaludMental',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/salud-mental/salud-mental.component'),
       },
       {
         path: 'nutricion',
         title: 'nutricion',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/nutricion/nutricion.component'),
       },
       {
         path: 'perfil',
         title: 'PerfilUser',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('./views/user/perfilUser/perfilUser.component'),
         children: [
@@ -67,18 +63,22 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./views/user/perfilUser/editUser/editUser.component'),
           },
+          {
+            path: 'editPhysicaldata',
+            title: 'EditPhysicaldata',
+            loadComponent: () =>
+              import ('./views/user/perfilUser/editPhysicalDataUser/editPhysicalDataUser.component'),
+          }
         ],
       },
       {
         path: 'rutinas',
         title: 'rutinas',
-        canActivate: [authGuard],
         loadComponent: () => import('./pages/routines/routines.component'),
       },
       {
         path: 'reportes',
         title: 'reportes',
-        canActivate: [authGuard],
         loadComponent: () =>
           import('./pages/body-report/body-report.component'),
       },

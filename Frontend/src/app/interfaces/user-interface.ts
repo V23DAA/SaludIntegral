@@ -18,4 +18,10 @@ export interface physicalData {
   edad: number;
   altura: number;
   peso: number;
+  fechaNacimiento: Date;
+  nivelActividad: string;
+  experiencia: string;
+  objetivos: string[];
+  condicionesMedicas: string[];
+  alergias: string[];
 }

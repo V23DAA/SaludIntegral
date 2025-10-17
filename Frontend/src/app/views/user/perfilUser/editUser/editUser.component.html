@@ -1,15 +1,20 @@
 <div class="modal">
   <div class="modal-content">
-    <button type="button" class="btn-close" aria-label="Cerrar"
-    (click)="onCerrar()"
-    >✕</button>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar"
+      (click)="onCerrar()"
+    >
+      ✕
+    </button>
 
-    <h2>Editar Perfil</h2>
+    <h2>✏️ Editar Perfil</h2>
 
     <form [formGroup]="perfilForm" (ngSubmit)="onSubmit()" class="profile-form">
-
-      <div class="form-group">
-
+      <!-- Indicador de campos modificados -->
+      <div class="changes-indicator" *ngIf="perfilForm.dirty">
+        <small>💡 Tienes cambios sin guardar</small>
       </div>
 
       <div class="form-group">
@@ -20,11 +25,19 @@
           formControlName="nombre"
           class="form-control"
           [class.is-invalid]="esInvalido('nombre')"
+          [class.has-changes]="haCambiado('nombre')"
+          placeholder="Ej: Juan"
         />
         @if (esInvalido('nombre')) {
         <div class="error-message">
-          El nombre es obligatorio y debe tener al menos 2 caracteres
+          El nombre debe tener al menos 2 caracteres
         </div>
+        } @if (haCambiado('nombre')) {
+        <small class="change-indicator">
+          🔄 Cambiado de "{{ datosExistentes?.nombre }}" a "{{
+            perfilForm.get("nombre")?.value
+          }}"
+        </small>
         }
       </div>
 
@@ -36,11 +49,19 @@
           formControlName="apellido"
           class="form-control"
           [class.is-invalid]="esInvalido('apellido')"
+          [class.has-changes]="haCambiado('apellido')"
+          placeholder="Ej: Pérez"
         />
         @if (esInvalido('apellido')) {
         <div class="error-message">
-          El apellido es obligatorio y debe tener al menos 2 caracteres
+          El apellido debe tener al menos 2 caracteres
         </div>
+        } @if (haCambiado('apellido')) {
+        <small class="change-indicator">
+          🔄 Cambiado de "{{ datosExistentes?.apellido }}" a "{{
+            perfilForm.get("apellido")?.value
+          }}"
+        </small>
         }
       </div>
 
@@ -52,10 +73,44 @@
           formControlName="correo"
           class="form-control"
           [class.is-invalid]="esInvalido('correo')"
+          [class.has-changes]="haCambiado('correo')"
+          placeholder="Ej: juan.perez@ejemplo.com"
         />
         @if (esInvalido('correo')) {
         <div class="error-message">Ingrese un correo electrónico válido</div>
+        } @if (haCambiado('correo')) {
+        <small class="change-indicator">
+          🔄 Cambiado de "{{ datosExistentes?.correo }}" a "{{
+            perfilForm.get("correo")?.value
+          }}"
+        </small>
         }
+      </div>
+
+      <!-- Información de solo lectura -->
+      <div class="readonly-info" *ngIf="datosExistentes">
+        <h3>Información Actual</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Tipo de Usuario:</span>
+            <span class="value">{{
+              datosExistentes.tipoUsuario || "No especificado"
+            }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">ID de Usuario:</span>
+            <span class="value">{{ datosExistentes._id }}</span>
+          </div>
+          <div
+            class="info-item"
+            *ngIf="datosExistentes.roles && datosExistentes.roles.length > 0"
+          >
+            <span class="label">Roles:</span>
+            <span class="value"
+              >{{ datosExistentes.roles.length }} rol(es)</span
+            >
+          </div>
+        </div>
       </div>
 
       @if (errorMessage) {
@@ -70,11 +125,21 @@
 
       <div class="modal-actions">
         <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onCerrar()"
+          [disabled]="loading"
+        >
+          Cancelar
+        </button>
+        <button
           type="submit"
           class="btn btn-primary"
-          [disabled]="perfilForm.invalid || loading"
+          [disabled]="perfilForm.invalid || loading || !perfilForm.dirty"
         >
-          @if (loading) { Guardando... } @else { Guardar Cambios }
+          @if (loading) {
+          <span class="loading-spinner"></span> Guardando... } @else { 💾
+          Guardar Cambios }
         </button>
       </div>
     </form>

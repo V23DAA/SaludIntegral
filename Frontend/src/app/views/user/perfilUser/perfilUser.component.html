@@ -1,82 +1,208 @@
-
 <div class="profile-container">
-  <!-- Mostrar spinner mientras se cargan los datos -->
-  <div *ngIf="loading" class="loading-container">
+  <!-- Spinner de carga -->
+  @if (loading) {
+  <div class="loading-container">
     <div class="spinner"></div>
     <p>Cargando información del usuario...</p>
   </div>
+  }
 
-  <!-- Mostrar mensaje de error si ocurre algún problema -->
-  <div *ngIf="error" class="error-container">
+  <!-- Mensaje de error -->
+  @if (error) {
+  <div class="error-container">
+    <div class="error-icon">⚠️</div>
     <h3>Ocurrió un error</h3>
     <p>{{ errorMessage }}</p>
     <button (click)="loadUserInfo()" class="retry-btn">Intentar nuevamente</button>
   </div>
+  }
 
-  <!-- Mostrar la información del usuario cuando esté disponible -->
-  <div *ngIf="!loading && !error && currentUser" class="user-info-container">
-    <h2>Perfil de Usuario</h2>
+  <!-- Información del usuario -->
+  @if (!loading && !error && currentUser) {
+  <div class="profile-content">
+    <!-- Header del perfil -->
+    <div class="profile-header-card">
+      <div class="avatar-large">
+        {{ currentUser.nombre.charAt(0) }}{{ currentUser.apellido.charAt(0) }}
+      </div>
+      <div class="header-info">
+        <h1>{{ currentUser.nombre }} {{ currentUser.apellido }}</h1>
+        <p class="email">{{ currentUser.correo }}</p>
+        @if (currentUser.tipoUsuario) {
+        <span class="user-type-badge">{{ currentUser.tipoUsuario }}</span>
+        }
+      </div>
+    </div>
 
-    <div class="profile-card">
-      <div class="profile-header">
-        <div class="avatar">
-          {{ currentUser.nombre.charAt(0) }}{{ currentUser.apellido.charAt(0) }}
+    <!-- Grid de información -->
+    <div class="info-grid">
+      <!-- Información Personal -->
+      <div class="info-card">
+        <div class="card-header">
+          <h2>👤 Información Personal</h2>
         </div>
-        <h3>{{ currentUser.nombre }} {{ currentUser.apellido }}</h3>
+        <div class="card-content">
+          <div class="info-row">
+            <span class="label">Nombre completo:</span>
+            <span class="value">{{ currentUser.nombre }} {{ currentUser.apellido }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Correo electrónico:</span>
+            <span class="value">{{ currentUser.correo }}</span>
+          </div>
+          @if (physicalDataUser) {
+          <div class="info-row">
+            <span class="label">Edad:</span>
+            <span class="value">{{ physicalDataUser.edad }} años</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Sexo:</span>
+            <span class="value">{{ physicalDataUser.sexo }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Fecha de nacimiento:</span>
+            <span class="value">{{ physicalDataUser.fechaNacimiento | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          }
+        </div>
       </div>
 
-      <div class="profile-details">
-        <div class="detail-item">
-          <span class="label">ID:</span>
-          <span class="value">{{ currentUser._id }}</span>
+      <!-- Datos Físicos -->
+      @if (physicalDataUser) {
+      <div class="info-card">
+        <div class="card-header">
+          <h2>📊 Datos Físicos</h2>
         </div>
-
-        <div class="detail-item">
-          <span class="label">Email:</span>
-          <span class="value">{{ currentUser.correo }}</span>
-        </div>
-
-        <div class="detail-item">
-          <span class="label">Altura(m):</span>
-          <span class="value">{{ physicalDataUser?.altura }}</span>
-        </div>
-
-        <div class="detail-item">
-          <span class="label">Edad:</span>
-          <span class="value">{{ physicalDataUser?.edad }}</span>
-        </div>
-
-        <div class="detail-item">
-          <span class="label">Peso (kg):</span>
-          <span class="value">{{ physicalDataUser?.peso }}</span>
-        </div>
-
-        <div class="detail-item">
-          <span class="label">Sexo:</span>
-          <span class="value">{{ physicalDataUser?.sexo }}</span>
-        </div>
-
-        <div *ngIf="currentUser.tipoUsuario" class="detail-item">
-          <span class="label">Tipo de Usuario:</span>
-          <span class="value">{{ currentUser.tipoUsuario }}</span>
-        </div>
-
-        <div *ngIf="currentUser.roles && currentUser.roles.length > 0" class="detail-item">
-          <span class="label">Roles:</span>
-          <div class="roles-container">
-            <span *ngFor="let role of currentUser.roles" class="role-badge">
-              {{ role.name }}
-            </span>
+        <div class="card-content">
+          <div class="info-row highlight">
+            <span class="label">Altura:</span>
+            <span class="value">{{ physicalDataUser.altura }} m</span>
+          </div>
+          <div class="info-row highlight">
+            <span class="label">Peso:</span>
+            <span class="value">{{ physicalDataUser.peso }} kg</span>
           </div>
         </div>
       </div>
 
-      <div class="profile-actions">
-        <button class="btn-edit" (click)="abrirModalEdicion()" [routerLink]="'editProfile'">Editar Perfil</button>
-        <button class="btn-delete" (click)="handleDeleteUser()">Eliminar Cuenta</button>
+      <!-- Actividad y Experiencia -->
+      <div class="info-card">
+        <div class="card-header">
+          <h2>💪 Actividad y Experiencia</h2>
+        </div>
+        <div class="card-content">
+          <div class="info-row">
+            <span class="label">Nivel de actividad:</span>
+            <span class="value capitalize">{{ physicalDataUser.nivelActividad }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Experiencia:</span>
+            <span class="value capitalize">{{ physicalDataUser.experiencia }}</span>
+          </div>
+        </div>
       </div>
+
+      <!-- Objetivos -->
+      <div class="info-card full-width">
+        <div class="card-header">
+          <h2>🎯 Objetivos</h2>
+        </div>
+        <div class="card-content">
+          <div class="tags-container">
+            @for (objetivo of physicalDataUser.objetivos; track $index) {
+            <span class="tag tag-objetivo">{{ objetivo }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Condiciones Médicas -->
+      <div class="info-card">
+        <div class="card-header">
+          <h2>🏥 Condiciones Médicas</h2>
+        </div>
+        <div class="card-content">
+          @if (physicalDataUser.condicionesMedicas && physicalDataUser.condicionesMedicas.length > 0) {
+          <div class="tags-container">
+            @for (condicion of physicalDataUser.condicionesMedicas; track $index) {
+            <span class="tag tag-condition">{{ condicion }}</span>
+            }
+          </div>
+          } @else {
+          <p class="no-data">Sin condiciones médicas registradas</p>
+          }
+        </div>
+      </div>
+
+      <!-- Alergias -->
+      <div class="info-card">
+        <div class="card-header">
+          <h2>🌿 Alergias</h2>
+        </div>
+        <div class="card-content">
+          @if (physicalDataUser.alergias && physicalDataUser.alergias.length > 0) {
+          <div class="tags-container">
+            @for (alergia of physicalDataUser.alergias; track $index) {
+            <span class="tag tag-allergy">{{ alergia }}</span>
+            }
+          </div>
+          } @else {
+          <p class="no-data">Sin alergias registradas</p>
+          }
+        </div>
+      </div>
+      }
+
+      <!-- Roles (si existen) -->
+      @if (currentUser.roles && currentUser.roles.length > 0) {
+      <div class="info-card full-width">
+        <div class="card-header">
+          <h2>🔐 Roles del Sistema</h2>
+        </div>
+        <div class="card-content">
+          <div class="tags-container">
+            @for (role of currentUser.roles; track role._id) {
+            <span class="tag tag-role">{{ role.name }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- Acciones - QUITA EL routerLink -->
+    <div class="profile-actions">
+      <button class="btn btn-primary" (click)="abrirModalPerfil()">
+        ✏️ Editar Perfil
+      </button>
+      <button class="btn btn-primary" (click)="abrirModalDatosFisicos()">
+        ✏️ Editar información física
+      </button>
+      <button class="btn btn-danger" (click)="handleDeleteUser()">
+        🗑️ Eliminar Cuenta
+      </button>
     </div>
   </div>
+  }
+
+  <!-- Modal de Edición de Perfil -->
+  @if (mostrarModalPerfil) {
+  <app-editar-perfil
+    [usuarioId]="usuarioId"
+    (cerrar)="cerrarModalPerfil()"
+    (perfilActualizado)="onPerfilActualizado($event)"
+  >
+  </app-editar-perfil>
+  }
+
+  <!-- Modal de Edición de Datos Físicos -->
+  @if (mostrarModalDatosFisicos) {
+  <app-edit-physical-data-user
+    (cerrar)="cerrarModalDatosFisicos()"
+    (datosActualizados)="onDatosFisicosActualizados($event)"
+  >
+  </app-edit-physical-data-user>
+  }
 </div>
 
 <router-outlet></router-outlet>

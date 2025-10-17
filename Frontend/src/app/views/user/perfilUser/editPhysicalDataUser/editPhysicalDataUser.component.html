@@ -1,0 +1,236 @@
+<div class="modal">
+  <div class="modal-content">
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar"
+      (click)="onCerrar()"
+    >
+      ✕
+    </button>
+
+    <h2>📊 Editar Datos Físicos</h2>
+
+    <form
+      [formGroup]="physicalForm"
+      (ngSubmit)="onSubmit()"
+      class="profile-form"
+    >
+      <!-- Altura y Peso -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="altura">Altura (m)</label>
+          <input
+            type="number"
+            id="altura"
+            formControlName="altura"
+            class="form-control"
+            placeholder="Ej: 1.70"
+            min="1.30"
+            max="2.50"
+            [class.is-invalid]="esInvalido('altura')"
+          />
+          @if (esInvalido('altura')) {
+          <div class="error-message">
+            La altura debe estar entre 1.30 y 2.50 m
+          </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="peso">Peso (kg)</label>
+          <input
+            type="number"
+            id="peso"
+            formControlName="peso"
+            class="form-control"
+            placeholder="Ej: 67"
+            min="30"
+            max="300"
+            [class.is-invalid]="esInvalido('peso')"
+          />
+          @if (esInvalido('peso')) {
+          <div class="error-message">El peso debe estar entre 30 y 300 kg</div>
+          }
+        </div>
+      </div>
+
+      <!-- Nivel de Actividad -->
+      <div class="form-group">
+        <label for="nivelActividad">Nivel de Actividad</label>
+        <select
+          id="nivelActividad"
+          formControlName="nivelActividad"
+          class="form-control"
+        >
+          <option value="">Selecciona tu nivel de actividad</option>
+          @for (nivel of nivelesActividad; track nivel) {
+          <option [value]="nivel">{{ nivel }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Experiencia -->
+      <div class="form-group">
+        <label for="experiencia">Experiencia en Ejercicio</label>
+        <select
+          id="experiencia"
+          formControlName="experiencia"
+          class="form-control"
+        >
+          <option value="">Selecciona tu nivel de experiencia</option>
+          @for (exp of nivelesExperiencia; track exp) {
+          <option [value]="exp">{{ exp }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Objetivos -->
+      <div class="form-group">
+        <label>Objetivos de Fitness</label>
+        <div class="objectives-grid">
+          @for (objetivo of objetivosDisponibles; track objetivo) {
+          <button
+            type="button"
+            class="objective-chip"
+            [class.selected]="isObjetivoSelected(objetivo)"
+            (click)="toggleObjetivo(objetivo)"
+          >
+            {{ objetivo }}
+          </button>
+          }
+        </div>
+      </div>
+
+      <!-- Condiciones Médicas -->
+      <div class="form-group">
+        <label for="condicionMedica">Condiciones Médicas</label>
+
+        <!-- Mostrar contador de condiciones -->
+        <div
+          class="items-counter"
+          *ngIf="physicalForm.get('condicionesMedicas')?.value?.length > 0"
+        >
+          {{
+            physicalForm.get("condicionesMedicas")?.value?.length
+          }}
+          condición(es) agregada(s)
+        </div>
+
+        <div class="input-with-button">
+          <input
+            id="condicionMedica"
+            #condicionInput
+            class="form-control"
+            type="text"
+            placeholder="Ej: Diabetes, hipertensión, etc."
+            (keyup.enter)="agregarCondicionMedica(condicionInput)"
+          />
+          <button
+            type="button"
+            class="btn-add"
+            (click)="agregarCondicionMedica(condicionInput)"
+          >
+            Agregar
+          </button>
+        </div>
+
+        @if (mensajeCondicion) {
+        <div class="confirmation-message">✓ {{ mensajeCondicion }}</div>
+        }
+
+        <!-- Lista de condiciones - Ya funciona con tus datos existentes -->
+        @if (physicalForm.get('condicionesMedicas')?.value?.length > 0) {
+        <div class="items-list">
+          @for (condicion of physicalForm.get('condicionesMedicas')?.value;
+          track $index) {
+          <div class="item-tag">
+            <span>{{ condicion }}</span>
+            <button
+              type="button"
+              class="btn-remove"
+              (click)="eliminarCondicion($index)"
+              aria-label="Eliminar condición"
+            >
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        } @if (physicalForm.get('condicionesMedicas')?.value?.length === 0) {
+        <small class="helper-text"
+          >Escribe "Ninguna" si no tienes condiciones médicas</small
+        >
+        }
+      </div>
+
+      <!-- Alergias -->
+      <div class="form-group">
+        <label for="alergia">Alergias</label>
+        <div class="input-with-button">
+          <input
+            id="alergia"
+            #alergiaInput
+            class="form-control"
+            type="text"
+            placeholder="Ej: Polen, mariscos, penicilina, etc."
+          />
+          <button
+            type="button"
+            class="btn-add"
+            (click)="agregarAlergia(alergiaInput)"
+          >
+            Agregar
+          </button>
+        </div>
+
+        @if (mensajeAlergia) {
+        <div class="confirmation-message">✓ {{ mensajeAlergia }}</div>
+        } @if (physicalForm.get('alergias')?.value?.length > 0) {
+        <div class="items-list">
+          @for (alergia of physicalForm.get('alergias')?.value; track $index) {
+          <div class="item-tag">
+            <span>{{ alergia }}</span>
+            <button
+              type="button"
+              class="btn-remove"
+              (click)="eliminarAlergia($index)"
+              aria-label="Eliminar alergia"
+            >
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        } @if (physicalForm.get('alergias')?.value?.length === 0) {
+        <small class="helper-text"
+          >Escribe "Ninguna" si no tienes alergias</small
+        >
+        }
+      </div>
+
+      <!-- Mensajes de error/éxito -->
+      @if (errorMessage) {
+      <div class="error-alert">
+        {{ errorMessage }}
+      </div>
+      } @if (successMessage) {
+      <div class="success-alert">
+        {{ successMessage }}
+      </div>
+      }
+
+      <!-- Botones de acción -->
+      <div class="modal-actions">
+        <button
+          type="submit"
+          (click)="onSubmit()"
+          class="btn btn-primary"
+          [disabled]="loading"
+        >
+          @if (loading) { Guardando... } @else { Guardar Cambios }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

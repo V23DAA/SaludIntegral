@@ -1,5 +1,6 @@
 import BodyReport from "../models/bodyReport.js";
 import User from "../models/User.js";
+import { calcularEdad } from "../utils/ageCalculate.js";
 import PhysicalData from "../models/physicalData.js";
 import {
   calcularIMC,
@@ -21,6 +22,8 @@ export const crearReporte = async (req, res) => {
         message: "No se encontraron datos físicos para el usuario",
       });
     }
+    let edad = calcularEdad(datosFisicos.fechaNacimiento);
+
 
     const imc = calcularIMC(datosFisicos.peso, datosFisicos.altura);
 
@@ -28,7 +31,7 @@ export const crearReporte = async (req, res) => {
 
     const porcentajeGrasaCorporal = calcularPorcentajeGrasa(
       imc,
-      datosFisicos.edad,
+      edad,
       datosFisicos.sexo
     );
     const clasificacionGrasa = clasificarGrasa(
@@ -373,6 +376,7 @@ export const calcularSoloGrasaCorporal = async (req, res) => {
     const usuarioId = req.user.id;
 
     const datosFisicos = await PhysicalData.findOne({ usuario: usuarioId });
+    let edad = calcularEdad(datosFisicos.fechaNacimiento);
 
     if (!datosFisicos) {
       return res.status(404).json({
@@ -383,7 +387,7 @@ export const calcularSoloGrasaCorporal = async (req, res) => {
     const imc = calcularIMC(datosFisicos.peso, datosFisicos.altura);
     const porcentajeGrasaCorporal = calcularPorcentajeGrasa(
       imc,
-      datosFisicos.edad,
+      edad,
       datosFisicos.sexo
     );
     const clasificacionGrasa = clasificarGrasa(

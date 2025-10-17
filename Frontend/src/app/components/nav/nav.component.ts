@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 export default class NavComponent {
   isUserMenuOpen: boolean = false;
   isUserLoggedIn: boolean = false;
-  isMenuOpen: boolean = false; // NUEVO: menú hamburguesa
+  isMenuOpen: boolean = false; 
 
   constructor(
     private authService: AuthService,

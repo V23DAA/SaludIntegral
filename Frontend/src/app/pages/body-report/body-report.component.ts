@@ -71,6 +71,7 @@ export default class CalculadorasComponent implements OnInit, OnDestroy {
 
     try {
       this.grasaData = await this.bodyReportService.calcularGrasaCorporal();
+      console.log('Datos de grasa corporal: ', this.grasaData?.porcentajeGrasaCorporal);
       this.mostrarMensaje(
         'Porcentaje de grasa calculado correctamente',
         'success'

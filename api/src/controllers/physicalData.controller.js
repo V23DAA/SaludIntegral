@@ -14,13 +14,30 @@ export const registerPhysicalData = async (req, res) => {
       });
     }
 
-    const { sexo, altura, peso, fechaNacimiento } = req.body;
+    const {
+      sexo,
+      altura,
+      peso,
+      fechaNacimiento,
+      nivelActividad,
+      experiencia,
+      objetivos,
+      condicionesMedicas,
+      alergias,
+    } = req.body;
 
+    console.log("Datos recibidos para registro:", req.body);
+    
     const newPhysicalData = new PhysicalData({
       sexo,
       altura,
       peso,
       fechaNacimiento,
+      nivelActividad,
+      experiencia,
+      objetivos,
+      condicionesMedicas,
+      alergias,
       usuario: user._id,
     });
 
@@ -43,6 +60,38 @@ export const registerPhysicalData = async (req, res) => {
   }
 };
 
+export const newMedicalCondition = async (req, res) => {
+  try{
+    const {nuevaCondicion} = req.body;
+    const user = req.userData;
+
+    const existingData = await PhysicalData.findOne({ usuario: user._id });
+    if (!existingData) {
+      return res.status(404).json({
+        success: false,
+        message: "Datos físicos del usuario no encontrados",
+      });
+    }
+
+    const pushCondicionesMedicas = await PhysicalData.findOneAndUpdate({usuario: user._id},
+      {$push: {condicionesMedicas: nuevaCondicion}},
+      {new: true}
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Nueva condicion agregada.",
+      data: pushCondicionesMedicas,
+    });
+  }catch(error){
+    console.error("Error al registrar nueva condicion: ", error);
+    res.status(500).json({
+      success: false,
+      message: "Error interno del servidor",
+    });
+  } 
+};
+
 export const getPhysicalData = async (req, res) => {
   try {
     const user = req.userData;
@@ -53,14 +102,14 @@ export const getPhysicalData = async (req, res) => {
     let edad = calcularEdad(data.fechaNacimiento);
 
     data.edad = edad;
-    
+
     if (!data) {
       return res
         .status(404)
         .json({ success: false, message: "Datos físicos no encontrados" });
     }
 
-    res.status(200).json({ success: true, data});
+    res.status(200).json({ success: true, data });
   } catch (error) {
     console.error("Error al consultar datos físicos:", error);
     res
@@ -73,11 +122,19 @@ export const updatePhysicalData = async (req, res) => {
   try {
     const user = req.userData;
 
-    const { sexo, altura, peso, edad } = req.body;
+    const { altura, peso, nivelActividad, experiencia, objetivos, condicionesMedicas, alergias } = req.body;
 
     const updatedData = await PhysicalData.findOneAndUpdate(
       { usuario: user._id },
-      { sexo, altura, peso, edad },
+      {
+        altura,
+        peso,
+        nivelActividad,
+        experiencia,
+        objetivos,
+        condicionesMedicas,
+        alergias,
+      },
       { new: true }
     );
 
